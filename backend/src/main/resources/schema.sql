@@ -1,0 +1,55 @@
+CREATE TABLE IF NOT EXISTS pois (
+  id BIGINT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  city VARCHAR(50) NOT NULL,
+  cover_image VARCHAR(255),
+  tags VARCHAR(255),
+  lng DECIMAL(9,6),
+  lat DECIMAL(9,6),
+  featured BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS plaza_notes (
+  id BIGINT PRIMARY KEY,
+  title VARCHAR(100) NOT NULL,
+  author VARCHAR(50) NOT NULL,
+  place VARCHAR(100) NOT NULL,
+  cover VARCHAR(120) NOT NULL,
+  poi_id BIGINT
+);
+
+CREATE TABLE IF NOT EXISTS mall_items (
+  id BIGINT PRIMARY KEY,
+  type VARCHAR(20) NOT NULL,
+  title VARCHAR(100) NOT NULL,
+  description VARCHAR(200),
+  price VARCHAR(20),
+  save_amount VARCHAR(40)
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT PRIMARY KEY,
+  type VARCHAR(20) NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  title VARCHAR(100) NOT NULL,
+  meta_json TEXT,
+  actions_json TEXT
+);
+
+CREATE TABLE IF NOT EXISTS wallet (
+  id BIGINT PRIMARY KEY,
+  ride_amount INT,
+  food_count INT
+);
+
+CREATE TABLE IF NOT EXISTS wallet_flows (
+  id BIGINT PRIMARY KEY,
+  message VARCHAR(120) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS trip_history (
+  id BIGINT PRIMARY KEY,
+  title VARCHAR(80) NOT NULL,
+  meta VARCHAR(120),
+  stats VARCHAR(80)
+);

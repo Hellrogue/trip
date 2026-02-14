@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>一站式智能旅行规划小程序 V1.0</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo">Tripwise</span>
+          <span class="tag">内容种草 · 智能工具 · 交易闭环</span>
+        </div>
+        <div class="city-switch">
+          <span id="cityLabel">📍成都</span>
+          <button id="cityBtn" class="ghost-btn">切换城市</button>
+          <div id="cityMenu" class="city-menu">
+            <button data-city="成都">成都</button>
+            <button data-city="北京">北京</button>
+            <button data-city="上海">上海</button>
+            <button data-city="西安">西安</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="tabs">
+        <section id="tab-home" class="tab active">
+          <div class="hero">
+            <div class="hero-left">
+              <h1>想去哪里？</h1>
+              <p>把灵感与目标合并到意向池，一键生成最顺路的行程方案。</p>
+              <div class="search-row">
+                <input id="searchInput" type="text" placeholder="搜索景区 / 餐厅 / 玩法" />
+                <button id="addSearchBtn" class="primary-btn">加入待选</button>
+              </div>
+              <div class="quick-tags">
+                <button class="chip" data-place="故宫">故宫</button>
+                <button class="chip" data-place="天安门">天安门</button>
+                <button class="chip" data-place="环球影城">环球影城</button>
+                <button class="chip" data-place="春熙路">春熙路</button>
+              </div>
+            </div>
+            <div class="hero-right">
+              <div class="bag-card">
+                <div class="bag-header">
+                  <div>
+                    <h3>我的意向池</h3>
+                    <span class="bag-count" id="bagCount">0</span>
+                  </div>
+                  <span class="sub">拖拽排序 · 删除管理</span>
+                </div>
+                <div id="bagList" class="bag-list"></div>
+                <div class="bag-hint">温馨提示：过密会提示加天数或删减</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-row">
+            <div class="config-card">
+              <div>
+                <h3>计划游玩天数</h3>
+                <p>AI 会根据天数进行分天排程</p>
+              </div>
+              <div class="counter">
+                <button id="dayMinus">-</button>
+                <span id="dayValue">3</span>
+                <button id="dayPlus">+</button>
+              </div>
+            </div>
+            <button id="generateBtn" class="cta-btn">生成我的专属行程</button>
+          </div>
+
+          <section class="recommend">
+            <div class="section-title">
+              <h2>热门目的地 & 攻略推荐</h2>
+              <button id="toPlazaBtn" class="ghost-btn">进入广场</button>
+            </div>
+            <div class="recommend-grid">
+              <article class="rec-card">
+                <div class="rec-cover cover-1"></div>
+                <div>
+                  <h4>成都·火锅+夜景双线</h4>
+                  <p>上新 3 天 2 晚玩法，餐券齐全。</p>
+                </div>
+              </article>
+              <article class="rec-card">
+                <div class="rec-cover cover-2"></div>
+                <div>
+                  <h4>北京·王府井文化漫步</h4>
+                  <p>历史点位 + 最省时路线。</p>
+                </div>
+              </article>
+              <article class="rec-card">
+                <div class="rec-cover cover-3"></div>
+                <div>
+                  <h4>上海·亲子友好主题线</h4>
+                  <p>悠闲模式精选低排队方案。</p>
+                </div>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <section id="tab-plaza" class="tab">
+          <div class="section-title">
+            <h2>广场 · 灵感笔记</h2>
+            <p>点击封面上的 “+” 号，直接存入意向池。</p>
+          </div>
+          <div class="plaza-search">
+            <input id="plazaSearchInput" type="text" placeholder="搜索目的地 / 美食 / 玩法" />
+            <button id="plazaSearchBtn" class="primary-btn">搜索</button>
+          </div>
+          <div class="masonry" id="plazaGrid"></div>
+        </section>
+
+        <section id="tab-trip" class="tab">
+          <div class="section-title">
+            <h2>行程 · 方案对比</h2>
+            <p>自定义模式支持三类方案，推荐模式自动生成路线。</p>
+          </div>
+
+          <div class="mode-toggle" id="modeToggle">
+            <button class="mode-btn active" data-mode="custom">自定义模式</button>
+            <button class="mode-btn" data-mode="recommend">推荐模式</button>
+          </div>
+
+          <div class="plan-row" id="planRow"></div>
+
+          <div class="recommend-panel" id="recommendPanel">
+            <div class="recommend-control">
+              <label>城市</label>
+              <input id="tripCityInput" type="text" placeholder="请输入城市" />
+            </div>
+            <div class="recommend-control">
+              <label>出行时间</label>
+              <input id="tripDateInput" type="date" />
+            </div>
+            <div class="recommend-control">
+              <label>天数</label>
+              <input id="tripDaysInput" type="number" min="1" max="7" />
+            </div>
+            <button id="refreshRecommendBtn" class="primary-btn">生成推荐行程</button>
+            <span class="sub">推荐模式下也支持拖拽调整顺序</span>
+          </div>
+
+          <div class="trip-body">
+            <div class="map-card">
+              <div class="map-header">
+                <h3>全路径地图</h3>
+                <span id="mapTag" class="map-tag">省时模式</span>
+              </div>
+              <div class="map-canvas" id="mapCanvas">
+                <div class="map-route" id="mapRoute"></div>
+              </div>
+              <div class="map-footer">
+                <button class="ghost-btn">一键打车</button>
+                <button class="ghost-btn">酒店预订</button>
+                <button class="ghost-btn">附近餐券</button>
+              </div>
+            </div>
+
+            <div class="schedule-card">
+              <div class="schedule-header">
+                <h3>行程流</h3>
+                <span id="scheduleHint" class="hint"></span>
+              </div>
+              <div id="scheduleList" class="schedule-list"></div>
+              <div class="share-row">
+                <button class="primary-btn">生成分享二维码</button>
+                <button class="ghost-btn">邀请好友协作</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-me" class="tab">
+          <div class="section-title">
+            <h2>我的</h2>
+            <p>订单、券包、清单与出行记录统一管理。</p>
+          </div>
+          <div class="me-grid">
+            <div class="me-card">
+              <h3>个人订单</h3>
+              <p>机酒、餐券、打车券包统一查看。</p>
+              <button class="ghost-btn">查看订单</button>
+            </div>
+            <div class="me-card">
+              <h3>共享券包余额</h3>
+              <p>团长购包，团员授权自动抵扣。</p>
+              <button class="ghost-btn">管理券包</button>
+            </div>
+            <div class="me-card">
+              <h3>智能行李清单</h3>
+              <p>按城市、天数、天气自动生成。</p>
+              <button class="ghost-btn">打开清单</button>
+            </div>
+            <div class="me-card">
+              <h3>出行路线记录</h3>
+              <p>查看某日路线与协作好友名单。</p>
+              <button class="ghost-btn">查看记录</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="home">首页</button>
+        <button class="nav-item" data-tab="plaza">广场</button>
+        <button class="nav-item" data-tab="trip">行程</button>
+        <button class="nav-item" data-tab="me">我的</button>
+      </nav>
+    </div>
+  </body>
+</html>

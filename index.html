@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>一站式智能旅行规划小程序 V1.0</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo">Tripwise</span>
+        </div>
+      </header>
+
+      <main class="tabs">
+        <section id="tab-home" class="tab active">
+          <div class="home-header">
+            <div>
+              <h1>想去哪里？</h1>
+              <p class="sub">让规划消失，让体验发生</p>
+            </div>
+            <div class="city-pill-wrap">
+              <button id="cityBtn" class="city-pill">
+                <span id="cityLabel">📍成都</span>
+                <span class="caret">▾</span>
+              </button>
+              <div id="cityMenu" class="city-menu">
+                <button data-city="成都">成都</button>
+                <button data-city="北京">北京</button>
+                <button data-city="上海">上海</button>
+                <button data-city="西安">西安</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="search-pill">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" type="text" placeholder="搜索景区 / 餐厅 / 玩法" />
+            <button class="voice-btn" type="button">🎙️</button>
+            <button id="addSearchBtn" class="primary-btn search-add">加入待选</button>
+          </div>
+
+          <section class="bag-section">
+            <div class="bag-header">
+              <div class="bag-title">
+                <h3>我的意向池</h3>
+                <span class="bag-count" id="bagCount">0</span>
+              </div>
+              <button class="ghost-btn bag-clear" id="bagClearBtn">全部删除</button>
+            </div>
+            <div class="bag-scroll">
+              <div id="bagList" class="bag-list horizontal"></div>
+              <div id="bagEmpty" class="bag-empty">点击上方搜索加入灵感</div>
+            </div>
+          </section>
+
+          <section class="ai-card">
+            <div class="ai-row">
+              <div>
+                <h3>计划游玩天数</h3>
+                <p class="sub">AI 根据天数进行分天排程</p>
+              </div>
+              <span class="day-value" id="dayValue">1</span>
+            </div>
+            <div class="ruler">
+              <input id="dayRuler" type="range" min="1" max="7" step="1" value="1" />
+              <div class="ruler-ticks">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+              </div>
+            </div>
+            <div class="strategy">
+              <p class="strategy-label">行程策略</p>
+              <div class="strategy-options" id="strategyOptions">
+                <button class="strategy-btn active" data-plan="time"><span>⏱️</span>省时</button>
+                <button class="strategy-btn" data-plan="experience"><span>❤️</span>深度</button>
+                <button class="strategy-btn" data-plan="chill"><span>🛋️</span>悠闲</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="recommend">
+            <div class="section-title">
+              <h2>热门目的地推荐</h2>
+              <button id="toPlazaBtn" class="ghost-btn">更多内容</button>
+            </div>
+            <div class="recommend-grid">
+              <article class="rec-card">
+                <div class="rec-cover cover-1"></div>
+                <div>
+                  <h4>成都精华线</h4>
+                  <p>热门景点 + 美食打卡。</p>
+                </div>
+              </article>
+              <article class="rec-card">
+                <div class="rec-cover cover-2"></div>
+                <div>
+                  <h4>北京文化游</h4>
+                  <p>历史街区 + 省时路线。</p>
+                </div>
+              </article>
+              <article class="rec-card">
+                <div class="rec-cover cover-3"></div>
+                <div>
+                  <h4>上海周末游</h4>
+                  <p>悠闲节奏 + 亲子友好。</p>
+                </div>
+              </article>
+            </div>
+            <div class="coupon-strip">
+              <div>
+                <h4>本周特惠券包</h4>
+                <p>吃行合一包 · 立省 30%</p>
+              </div>
+              <button class="ghost-btn" data-panel="mall">去看看</button>
+            </div>
+          </section>
+        </section>
+
+        <section id="tab-plaza" class="tab">
+          <div class="section-title">
+            <h2>广场 · 灵感笔记</h2>
+            <p>点击封面上的 “+” 号，直接存入意向池。</p>
+          </div>
+          <div class="plaza-search">
+            <input id="plazaSearchInput" type="text" placeholder="搜索目的地 / 美食 / 玩法" />
+            <button id="plazaSearchBtn" class="primary-btn">搜索</button>
+          </div>
+          <div class="masonry" id="plazaGrid"></div>
+        </section>
+
+        <section id="tab-trip" class="tab">
+          <div class="section-title">
+            <h2>行程 · 方案对比</h2>
+            <p>自定义模式支持三类方案，推荐模式自动生成路线。</p>
+          </div>
+
+          <div class="mode-toggle" id="modeToggle">
+            <button class="mode-btn active" data-mode="custom">自定义模式</button>
+            <button class="mode-btn" data-mode="recommend">推荐模式</button>
+          </div>
+
+          <div class="plan-row" id="planRow"></div>
+
+          <div class="coupon-banner" id="couponBanner">
+            <div>
+              <h4 id="couponBannerTitle">本方案预计打车 5 次，建议购买共享券包</h4>
+              <p id="couponBannerDesc">省￥50 · 支持多人共享，扣款更省心</p>
+            </div>
+            <button class="primary-btn" data-panel="mall">去购买</button>
+          </div>
+
+          <div class="recommend-panel" id="recommendPanel">
+            <div class="recommend-control">
+              <label>城市</label>
+              <input id="tripCityInput" type="text" placeholder="请输入城市" />
+            </div>
+            <div class="recommend-control">
+              <label>出行时间</label>
+              <input id="tripDateInput" type="date" />
+            </div>
+            <div class="recommend-control">
+              <label>天数</label>
+              <input id="tripDaysInput" type="number" min="1" max="7" />
+            </div>
+            <button id="refreshRecommendBtn" class="primary-btn">生成推荐行程</button>
+            <span class="sub">推荐模式下也支持拖拽调整顺序</span>
+          </div>
+
+          <div class="trip-body">
+            <div class="map-card">
+              <div class="map-header">
+                <h3>全路径地图</h3>
+                <span id="mapTag" class="map-tag">省时模式</span>
+              </div>
+              <div class="map-canvas" id="mapCanvas">
+                <div class="map-route" id="mapRoute"></div>
+              </div>
+              <div class="map-footer">
+                <button class="ghost-btn">一键打车</button>
+                <button class="ghost-btn">酒店预订</button>
+                <button class="ghost-btn">附近餐券</button>
+              </div>
+            </div>
+
+            <div class="schedule-card">
+              <div class="schedule-header">
+                <h3>行程流</h3>
+                <span id="scheduleHint" class="hint"></span>
+              </div>
+              <div id="scheduleList" class="schedule-list"></div>
+              <div class="share-row">
+                <button class="primary-btn">生成分享二维码</button>
+                <button class="ghost-btn" data-action="invite">邀请好友协作</button>
+                <button class="ghost-btn" data-action="saveTrip">保存行程</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-me" class="tab">
+          <div class="section-title">
+            <h2>我的</h2>
+            <p>订单、券包、清单与出行记录统一管理。</p>
+          </div>
+          <div class="asset-banner">
+            <div>
+              <h3>共享券包余额</h3>
+              <p>打车总额度 ¥<span id="walletRideAmount">320</span> · 餐饮券剩余 <span id="walletFoodCount">6</span> 张</p>
+            </div>
+            <button class="primary-btn" data-panel="mall">去商城购买</button>
+          </div>
+          <div class="me-grid">
+            <div class="me-card">
+              <h3>个人订单</h3>
+              <p>机酒、餐券、打车券包统一查看。</p>
+              <button class="ghost-btn" data-panel="orders">查看订单</button>
+            </div>
+            <div class="me-card">
+              <h3>共享券包余额</h3>
+              <p>团长购包，团员授权自动抵扣。</p>
+              <button class="ghost-btn" data-panel="wallet">管理券包</button>
+            </div>
+            <div class="me-card">
+              <h3>智能行李清单</h3>
+              <p>按城市、天数、天气自动生成。</p>
+              <button class="ghost-btn" data-panel="checklist">打开清单</button>
+            </div>
+            <div class="me-card">
+              <h3>出行路线记录</h3>
+              <p>查看某日路线与协作好友名单。</p>
+              <button class="ghost-btn" data-panel="history">查看记录</button>
+            </div>
+          </div>
+          <button class="ghost-btn logout-btn" id="logoutBtn">退出登录</button>
+        </section>
+      </main>
+
+      <div class="login-mask" id="loginMask"></div>
+      <div class="login-sheet" id="loginSheet">
+        <div class="login-brand">Tripwise</div>
+        <p class="login-slogan">让规划消失</p>
+        <p class="login-desc">登录后即可邀请好友及管理您的券包</p>
+        <button class="primary-btn login-btn" id="loginConfirm">微信手机号一键登录</button>
+        <label class="login-check">
+          <input type="checkbox" id="privacyCheck" />
+          已阅读隐私协议
+        </label>
+        <button class="ghost-btn login-cancel" id="loginCancel">取消</button>
+      </div>
+
+      <div class="panel-mask" id="panelMask"></div>
+
+      <div class="side-panel" id="panel-orders">
+        <div class="panel-header">
+          <h3>个人订单</h3>
+          <button class="ghost-btn panel-close" data-close>关闭</button>
+        </div>
+        <div class="panel-tabs" id="orderTabs">
+          <button class="tab-chip active" data-tab="all">全部</button>
+          <button class="tab-chip" data-tab="upcoming">待出行</button>
+          <button class="tab-chip" data-tab="review">待评价</button>
+          <button class="tab-chip" data-tab="refund">退改</button>
+        </div>
+        <div class="panel-body" id="orderList"></div>
+      </div>
+
+      <div class="side-panel" id="panel-wallet">
+        <div class="panel-header">
+          <h3>共享券包余额</h3>
+          <button class="ghost-btn panel-close" data-close>关闭</button>
+        </div>
+        <div class="panel-body">
+          <div class="wallet-board">
+            <div>
+              <h4>打车总额度</h4>
+              <p class="wallet-amount" id="walletRidePanel">¥320</p>
+            </div>
+            <div>
+              <h4>餐饮券剩余</h4>
+              <p class="wallet-amount" id="walletFoodPanel">6 张</p>
+            </div>
+          </div>
+          <div class="wallet-row">
+            <h4>成员管理</h4>
+            <div class="member-row" id="memberRow"></div>
+            <button class="ghost-btn" data-panel="invite">+ 邀请好友加入共享</button>
+          </div>
+          <div class="wallet-row">
+            <h4>权限设置</h4>
+            <div class="permission-grid">
+              <label><input type="checkbox" checked /> 仅限行程成员使用</label>
+              <label><input type="checkbox" /> 单次打车最高 ¥80</label>
+            </div>
+          </div>
+          <div class="wallet-row">
+            <h4>实时流水</h4>
+            <div class="wallet-list" id="walletList"></div>
+          </div>
+          <button class="primary-btn" data-panel="mall">余额不足，去券包商城续费</button>
+        </div>
+      </div>
+
+      <div class="side-panel" id="panel-invite">
+        <div class="panel-header">
+          <h3>邀请好友协作</h3>
+          <button class="ghost-btn panel-close" data-close>关闭</button>
+        </div>
+        <div class="panel-body">
+          <div class="invite-card">
+            <div class="invite-qr"></div>
+            <div>
+              <h4>共享券包邀请二维码</h4>
+              <p class="sub">好友扫码后将获得行程协作与券包使用权限</p>
+            </div>
+          </div>
+          <button class="primary-btn">一键分享给微信好友</button>
+        </div>
+      </div>
+
+      <div class="side-panel" id="panel-checklist">
+        <div class="panel-header">
+          <h3>智能行李清单</h3>
+          <button class="ghost-btn panel-close" data-close>关闭</button>
+        </div>
+        <div class="panel-body">
+          <div class="checklist-meta">
+            <span id="checklistCity">城市：成都</span>
+            <span id="checklistDays">天数：3 天</span>
+            <span id="checklistWeather">天气：雨天 · 15°C</span>
+          </div>
+          <div class="checklist-section" id="checklistList"></div>
+          <button class="ghost-btn">+ 自定义物品</button>
+          <button class="primary-btn">分享给队友</button>
+        </div>
+      </div>
+
+      <div class="side-panel" id="panel-history">
+        <div class="panel-header">
+          <h3>出行路线记录</h3>
+          <button class="ghost-btn panel-close" data-close>关闭</button>
+        </div>
+        <div class="panel-body">
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+
+      <div class="side-panel" id="panel-mall">
+        <div class="panel-header">
+          <h3>券包商城</h3>
+          <button class="ghost-btn panel-close" data-close>关闭</button>
+        </div>
+        <div class="panel-tabs" id="mallTabs">
+          <button class="tab-chip active" data-tab="city">城市专区</button>
+          <button class="tab-chip" data-tab="ride">打车专包</button>
+          <button class="tab-chip" data-tab="food">美食餐饮</button>
+          <button class="tab-chip" data-tab="bundle">超值合集</button>
+        </div>
+        <div class="panel-body" id="mallList"></div>
+      </div>
+
+      <div class="floating-bar" id="floatingBar">
+        <button id="generateBtn" class="cta-btn" disabled>生成我的专属行程</button>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="home">首页</button>
+        <button class="nav-item" data-tab="plaza">广场</button>
+        <button class="nav-item" data-tab="trip">行程</button>
+        <button class="nav-item" data-tab="me">我的</button>
+      </nav>
+    </div>
+  </body>
+</html>
